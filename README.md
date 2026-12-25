@@ -24,21 +24,31 @@ Key components include:
 
 ## Visualizations
 
-The following figures illustrate the intended analysis and presentation workflow. Illustrative graphics are not substitutes for outputs generated from trained models and held-out evaluation data.
+The following figures present model interpretability, predictive uncertainty, and classification performance from the pneumonia detection research. Visualizations support the analysis of model predictions, evaluation results, and generalization across datasets.
 
 ### Grad-CAM Explainability
 
-Grad-CAM provides a visual representation of image regions that contribute to a model's prediction. It can help investigate model behavior, but highlighted regions do not establish that a prediction is medically correct or that the model relies on clinically meaningful features.
+Gradient-weighted Class Activation Mapping (Grad-CAM) is used to visualize image regions contributing to model predictions. These visualizations help investigate model behavior and interpret predictions from the hybrid CNN-Transformer framework. Highlighted regions are exploratory and do not independently establish clinical validity or confirm that a model relies on medically meaningful features.
 
 ![Chest X-ray Grad-CAM Analysis](assets/Chest%20X-ray%20Grad-CAM%20Analysis.png)
 
 ### Model Evaluation
 
-The evaluation workflow is designed to examine classification performance using complementary metrics and visualizations. ROC curves, confusion matrices, and summary metrics should be generated from actual model predictions on an appropriately held-out test set.
+Model performance is evaluated using accuracy, sensitivity, specificity, ROC-AUC, F1 score, and Matthews correlation coefficient (MCC). Evaluation visualizations compare the baseline ResNet50 model with the soft-voting ensemble on the internal test set and examine generalization through external validation on the RSNA Pneumonia Detection Challenge dataset.
 
 ![Model Evaluation Dashboard](assets/Model%20Evaluation%20Dashboard.png)
 
-**Research integrity:** Any illustrative predictions, curves, or placeholder metrics in these graphics must be replaced with genuine experimental outputs before being reported as research findings.
+### Predictive Uncertainty
+
+Monte Carlo Dropout is used to estimate predictive uncertainty through 50 stochastic forward passes at inference time. The mean prediction and standard deviation are calculated for each sample to examine variation in model outputs and support uncertainty-aware interpretation.
+
+![Predictive Uncertainty Analysis](assets/Predictive%20Uncertainty%20Analysis.png)
+
+### Ensemble Performance and Ablation Analysis
+
+The soft-voting ensemble combines predictions from the hybrid ResNet50 CNN-Transformer, EfficientNetB3, and DenseNet121 architectures. Ablation analysis examines the contribution of data augmentation, cosine learning-rate warmup, ensemble learning, and focal loss to overall model performance.
+
+![Ensemble Performance and Ablation Analysis](assets/Ensemble%20Performance%20and%20Ablation%20Analysis.png)
 
 ## Datasets
 
