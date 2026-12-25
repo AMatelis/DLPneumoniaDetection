@@ -232,7 +232,7 @@ DLPneumoniaDetection/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-
+```text
 ## Research Capabilities
 
 ### Hybrid CNN-Transformer Architecture
