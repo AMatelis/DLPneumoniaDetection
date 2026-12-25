@@ -36,7 +36,7 @@ Gradient-weighted Class Activation Mapping (Grad-CAM) provides a visual represen
 
 Model performance is evaluated using accuracy, sensitivity, specificity, ROC-AUC, F1 score, and Matthews correlation coefficient (MCC). The figure compares the baseline ResNet50 model with the soft-voting ensemble on the internal test set and summarizes external validation results on the RSNA Pneumonia Detection Challenge dataset.
 
-![Pneumonia Model Performance Comparison](assets/comparative_pneumonia_model_performance_clean.pdf)
+![Pneumonia Model Performance Comparison](assets/comparative_pneumonia_model_performance_clean.png)
 
 ### Predictive Uncertainty
 
