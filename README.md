@@ -1,26 +1,26 @@
-
 # Pneumonia Detection from Chest X-Ray Images
 
-A research-oriented deep learning project exploring pneumonia classification from chest X-ray images using transfer learning, model explainability, uncertainty estimation, and systematic evaluation.
+A biomedical AI research project investigating pneumonia detection in chest X-ray images through a hybrid CNN-Transformer architecture, ensemble learning, explainability, and predictive uncertainty estimation.
 
-The project is designed to support reproducible experimentation in biomedical AI, with an emphasis on understanding model predictions, evaluating reliability, and investigating generalization across datasets.
+The project evaluates deep learning approaches using internal and external validation, with an emphasis on model performance, reliability, interpretability, and generalization across datasets.
 
 ![Chest X-ray example](assets/chest-xray-example.png.jpeg)
 
 ## Overview
 
-This project explores binary classification of chest X-ray images into `NORMAL` and `PNEUMONIA` categories using a ResNet50-based deep learning pipeline.
+This project investigates binary classification of chest X-ray images into `NORMAL` and `PNEUMONIA` categories using a hybrid deep learning framework combining convolutional neural networks and transformer-based attention.
 
 Key components include:
 
-- **Transfer learning:** ResNet50 with custom classification layers.
-- **Model evaluation:** ROC-AUC, precision, recall, F1 score, and confusion matrices.
-- **Explainability:** Gradient-weighted Class Activation Mapping (Grad-CAM).
-- **Uncertainty estimation:** Monte Carlo Dropout for predictive uncertainty analysis.
-- **Decision-threshold optimization:** Analysis of classification thresholds beyond the default 0.5 cutoff.
-- **Probability calibration:** Tools for examining the reliability of predicted probabilities.
-- **Dataset-shift analysis:** Experiments investigating performance across different data sources.
-- **Modular architecture:** Separate components for data processing, training, evaluation, visualization, and experimentation.
+- **Hybrid CNN-Transformer Architecture:** ResNet50 feature extraction combined with transformer-based attention to capture spatial relationships within chest X-ray images.
+- **Ensemble Learning:** Soft-voting ensemble combining ResNet50, EfficientNetB3, and DenseNet121 predictions.
+- **Model Evaluation:** Accuracy, sensitivity, specificity, ROC-AUC, F1 score, and Matthews correlation coefficient (MCC).
+- **Explainability:** Gradient-weighted Class Activation Mapping (Grad-CAM) to investigate image regions influencing model predictions.
+- **Uncertainty Estimation:** Monte Carlo Dropout using 50 stochastic forward passes to estimate predictive uncertainty.
+- **Training Optimization:** Transfer learning, two-phase fine-tuning, mixed-precision training, cosine learning-rate scheduling, and focal loss.
+- **External Validation:** Evaluation on the RSNA Pneumonia Detection Challenge dataset to investigate generalization beyond the primary dataset.
+- **Statistical Analysis:** Bootstrap confidence intervals, paired comparisons, and ablation studies to assess model performance and training contributions.
+- **Research Reproducibility:** Modular components for data processing, model training, evaluation, uncertainty analysis, and visualization.
 
 ## Visualizations
 
