@@ -24,60 +24,71 @@ Key components include:
 
 ## Visualizations
 
-The following figures present model interpretability, predictive uncertainty, and classification performance from the pneumonia detection research. Visualizations support the analysis of model predictions, evaluation results, and generalization across datasets.
+The following figures summarize model interpretability, performance evaluation, predictive uncertainty estimation, and ensemble learning in the pneumonia classification study. They illustrate the model's methodology and reported results, including internal test performance, external validation, and ablation analysis.
 
 ### Grad-CAM Explainability
 
-Gradient-weighted Class Activation Mapping (Grad-CAM) is used to visualize image regions contributing to model predictions. These visualizations help investigate model behavior and interpret predictions from the hybrid CNN-Transformer framework. Highlighted regions are exploratory and do not independently establish clinical validity or confirm that a model relies on medically meaningful features.
+Gradient-weighted Class Activation Mapping (Grad-CAM) provides a visual representation of image regions associated with the hybrid CNN-Transformer model's predictions. This visualization illustrates the approach used to examine model behavior and interpret predictions. Highlighted regions are exploratory and do not independently establish clinical validity or confirm medically meaningful feature reliance.
 
-![Chest X-ray Grad-CAM Analysis](assets/Chest%20X-ray%20Grad-CAM%20Analysis.png)
+![Grad-CAM Pneumonia Classification Overview](assets/Grad-CAM%20Pneumonia%20Classification%20Overview.png)
 
 ### Model Evaluation
 
-Model performance is evaluated using accuracy, sensitivity, specificity, ROC-AUC, F1 score, and Matthews correlation coefficient (MCC). Evaluation visualizations compare the baseline ResNet50 model with the soft-voting ensemble on the internal test set and examine generalization through external validation on the RSNA Pneumonia Detection Challenge dataset.
+Model performance is evaluated using accuracy, sensitivity, specificity, ROC-AUC, F1 score, and Matthews correlation coefficient (MCC). The figure compares the baseline ResNet50 model with the soft-voting ensemble on the internal test set and summarizes external validation results on the RSNA Pneumonia Detection Challenge dataset.
 
-![Model Evaluation Dashboard](assets/Model%20Evaluation%20Dashboard.png)
+![Pneumonia Model Performance Comparison](assets/comparative_pneumonia_model_performance_clean.pdf)
 
 ### Predictive Uncertainty
 
-Monte Carlo Dropout is used to estimate predictive uncertainty through 50 stochastic forward passes at inference time. The mean prediction and standard deviation are calculated for each sample to examine variation in model outputs and support uncertainty-aware interpretation.
+Monte Carlo Dropout is used to estimate predictive uncertainty through 50 stochastic forward passes at inference time. The mean prediction and standard deviation are calculated for each sample to characterize variation in model outputs. The figure illustrates this uncertainty estimation workflow and the interpretation of repeated predictions.
 
-![Predictive Uncertainty Analysis](assets/Predictive%20Uncertainty%20Analysis.png)
+![Monte Carlo Dropout Uncertainty Workflow](assets/Monte%20Carlo%20Dropout%20Uncertainty%20Workflow.png)
 
-### Ensemble Performance and Ablation Analysis
+### Ensemble Learning and Ablation Analysis
 
-The soft-voting ensemble combines predictions from the hybrid ResNet50 CNN-Transformer, EfficientNetB3, and DenseNet121 architectures. Ablation analysis examines the contribution of data augmentation, cosine learning-rate warmup, ensemble learning, and focal loss to overall model performance.
+The soft-voting ensemble combines prediction probabilities from the hybrid ResNet50 CNN-Transformer, EfficientNetB3, and DenseNet121 architectures. Ablation analysis examines the contribution of ensemble learning, data augmentation, focal loss, and cosine learning-rate warmup through their reported reductions in classification accuracy.
 
-![Ensemble Performance and Ablation Analysis](assets/Ensemble%20Performance%20and%20Ablation%20Analysis.png)
+![Pneumonia Classification Ensemble Analysis](assets/Pneumonia%20Classification%20Ensemble%20Analysis.png)
 
 ## Datasets
 
-The project is configured to use two chest X-ray datasets.
+The study uses two publicly available chest X-ray datasets for model development, internal evaluation, and external validation.
 
-### Dataset A: Chest X-Ray
+### Dataset A: NIH ChestX-ray14
 
-- **Internal name:** `Archive/ChestXRay`
-- **Expected location:** `data/archive/chest_xray/`
-- **Purpose:** Primary chest X-ray dataset.
+- **Dataset:** NIH ChestX-ray14
+- **Images:** 112,120 frontal chest X-rays from 30,805 patients
+- **Labels:** 14 thoracic conditions
+- **Purpose:** Model development and internal evaluation
 
-### Dataset B: Extra Dataset
+ChestX-ray14 includes labels for Atelectasis, Cardiomegaly, Effusion, Infiltration, Mass, Nodule, Pneumonia, Pneumothorax, Consolidation, Edema, Emphysema, Fibrosis, Pleural Thickening, and Hernia.
 
-- **Internal name:** `ExtraDataset`
-- **Expected location:** `data/extra_dataset/`
-- **Purpose:** Additional dataset for combined training and dataset-shift experiments.
+For this study, the primary classification task focused on pneumonia detection. The selected dataset subset included 5,856 pneumonia-positive images and 20,000 randomly sampled pneumonia-negative images.
 
-The original dataset source URLs, exact versions, and licenses still need to be verified against the datasets used. They should be documented before publication or redistribution.
+Data were partitioned at the patient level into training (70%), validation (10%), and internal test (20%) sets to reduce the risk of patient overlap across splits.
+
+### Dataset B: RSNA Pneumonia Detection Challenge
+
+- **Dataset:** RSNA Pneumonia Detection Challenge
+- **Images:** 26,684 chest X-rays with expert-radiologist annotations
+- **Purpose:** Independent external validation
+
+The RSNA dataset was reserved exclusively for external testing. No RSNA images were used during model training or hyperparameter tuning. This independent evaluation was used to assess generalization beyond the primary dataset.
 
 ### Class Labels
 
-The data pipeline expects two classes:
+The study's primary classification task uses two categories:
 
-- `NORMAL`
 - `PNEUMONIA`
+- `NORMAL`
+
+These binary labels represent the pneumonia detection task and are distinct from the 14 thoracic condition labels available in the original NIH ChestX-ray14 dataset.
 
 ### Local Directory Structure
 
-Datasets are stored locally and are excluded from this repository.
+Datasets are stored locally and excluded from this repository. The following directory layout represents the expected structure for the repository's data-loading pipeline.
+
+The folder organization used by the local scripts is separate from the patient-level dataset partitioning described in the research manuscript.
 
 ```text
 data/
@@ -106,18 +117,23 @@ data/
 
 Update `configs/default.yaml` if your local dataset paths differ from these defaults.
 
-### Data Processing
+## Data Processing
 
-The current data pipeline uses TensorFlow/Keras `ImageDataGenerator` to:
+Chest X-ray images were resized to 224 × 224 pixels and normalized using ImageNet statistics.
 
-- Resize images to 224 × 224 pixels.
-- Rescale pixel values by `1/255`.
-- Apply training augmentation, including rotation, width and height shifts, shear, zoom, and horizontal flipping.
-- Rescale validation images without applying training augmentations.
+Training-time data augmentation was performed using the Albumentations library to improve model robustness. Augmentation techniques included:
 
-The baseline pipeline is configured to combine training and validation directories from both datasets. Dataset-shift experiments are intended to investigate performance when training and evaluation data come from different sources.
+- Contrast Limited Adaptive Histogram Equalization (CLAHE).
+- Random brightness and contrast adjustments.
+- Gaussian noise.
+- Elastic transformations.
+- Grid distortion.
 
-Before reporting experimental results, verify the dataset provenance, licensing, sample counts, patient-level overlap, and split methodology. Keep final test data separate from training, model selection, threshold optimization, and calibration.
+Augmentation was applied only during training and disabled during validation and testing.
+
+The NIH ChestX-ray14 dataset was partitioned at the patient level into training (70%), validation (10%), and internal test (20%) sets. The RSNA Pneumonia Detection Challenge dataset was reserved exclusively for external validation and was not used for training or hyperparameter tuning.
+
+The experimental preprocessing and dataset partitioning described here correspond to the research manuscript. Reproducing these procedures requires the appropriate dataset configuration and implementation in the training pipeline.
 
 ## Installation
 
@@ -180,8 +196,10 @@ Training and evaluation require the datasets to be available locally in the expe
 DLPneumoniaDetection/
 ├── assets/
 │   ├── chest-xray-example.png.jpeg
-│   ├── Chest X-ray Grad-CAM Analysis.png
-│   └── Model Evaluation Dashboard.png
+│   ├── Grad-CAM Pneumonia Classification Overview.png
+│   ├── Monte Carlo Dropout Uncertainty Workflow.png
+│   ├── Pneumonia Classification Ensemble Analysis.png
+│   └── comparative_pneumonia_model_performance_clean.pdf
 ├── configs/
 │   └── default.yaml
 ├── data/                     # Local datasets; excluded from Git
@@ -214,78 +232,110 @@ DLPneumoniaDetection/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-```
 
 ## Research Capabilities
 
-### Model Development and Evaluation
+### Hybrid CNN-Transformer Architecture
 
-The project uses a pretrained ResNet50 backbone for binary classification and provides tools for training, evaluation, and visualization.
+The primary model combines an ImageNet-pretrained ResNet50 convolutional neural network with a lightweight Transformer encoder to extract local visual features and model long-range spatial relationships within chest X-ray images. A fully connected classification head produces pneumonia prediction probabilities for binary classification.
+
+### Ensemble Learning
+
+The project evaluates a soft-voting ensemble combining three independently trained architectures:
+
+- **Hybrid ResNet50 CNN-Transformer:** Combines convolutional feature extraction with Transformer-based spatial modeling.
+- **EfficientNetB3:** Provides an alternative convolutional architecture for image classification.
+- **DenseNet121:** Uses densely connected convolutional layers to support feature reuse and representation learning.
+
+The ensemble averages prediction probabilities across the three models to produce a combined classification output.
 
 ### Explainability
 
-Grad-CAM visualizations can be used to investigate which image regions influence model predictions. These visualizations are exploratory and do not independently establish clinical validity.
+Gradient-weighted Class Activation Mapping (Grad-CAM) is used to visualize image regions associated with model predictions. These heatmaps provide an exploratory approach to examining model behavior and interpreting classification outputs. They do not independently establish clinical validity or confirm medically meaningful feature reliance.
 
 ### Predictive Uncertainty
 
-Monte Carlo Dropout provides a framework for examining variation in model predictions across stochastic forward passes.
+Monte Carlo Dropout is used to estimate predictive uncertainty through 50 stochastic forward passes at inference time. The mean prediction and standard deviation are calculated to characterize variation in model outputs and provide additional context beyond a single prediction probability.
 
-### Probability Calibration and Threshold Selection
+### Model Evaluation and Statistical Analysis
 
-Calibration tools assess whether predicted probabilities align with observed outcomes. Threshold-optimization tools support analysis of alternative classification operating points.
+Model performance is assessed using:
 
-Calibration and threshold selection should use appropriate validation data rather than the final test set.
+- Accuracy
+- Sensitivity
+- Specificity
+- ROC-AUC
+- F1 score
+- Matthews correlation coefficient (MCC)
 
-### Dataset Generalization
+Statistical evaluation includes 95% bootstrap confidence intervals based on 1,000 iterations and paired bootstrap hypothesis testing to compare model performance.
 
-Dataset-shift experiments are intended to examine how performance changes across data sources. Reliable comparisons require appropriate data separation and consistent evaluation procedures.
+### External Validation and Generalization
+
+The NIH ChestX-ray14 dataset is used for model development and internal evaluation, with patient-level training, validation, and test partitions.
+
+The RSNA Pneumonia Detection Challenge dataset is reserved for independent external testing and is not used during training or hyperparameter tuning. This evaluation examines generalization to a separate data source and highlights potential limitations in cross-dataset performance.
+
+### Ablation Analysis
+
+Ablation experiments examine the contribution of individual training and modeling components by evaluating performance changes when selected components are removed. These experiments assess the effects of:
+
+- Data augmentation
+- Cosine learning-rate scheduling with warmup
+- Focal loss
+- Ensemble learning
 
 ## Research Integrity and Limitations
 
-This repository documents a research-oriented software project, not a clinically validated diagnostic system.
+This repository documents a research-oriented pneumonia classification project and is not a clinically validated diagnostic system.
 
-- No performance figures should be interpreted as established results unless generated from the documented experimental pipeline.
-- Test-set metrics should be reported only after evaluation on appropriately held-out data.
-- Dataset sources, licensing, split methodology, and potential data leakage should be verified and documented.
-- Grad-CAM visualizations and uncertainty estimates do not independently establish clinical reliability.
-- Further validation would be necessary before any clinical application could be considered.
+- Reported performance metrics represent experimental results described in the research manuscript and should not be interpreted as evidence of clinical readiness.
+- Internal test performance and external validation results are reported separately to distinguish evaluation within the primary dataset from generalization to an independent data source.
+- Patient-level partitioning is used for the primary dataset to reduce the risk of patient overlap across training, validation, and test sets.
+- Grad-CAM visualizations indicate image regions associated with model predictions but do not establish causal reasoning or medically meaningful feature reliance.
+- Monte Carlo Dropout provides an estimate of prediction variability but does not guarantee that uncertainty estimates are clinically reliable or fully capture model uncertainty.
+- External validation demonstrates the importance of evaluating performance across different datasets and highlights potential limitations in generalization.
+- Further evaluation using diverse, multi-center clinical datasets, prospective testing, and appropriate clinical oversight would be necessary before considering real-world diagnostic applications.
 
 ## Contributing
 
-Contributions that improve reliability, reproducibility, and maintainability are welcome.
+Contributions that improve reproducibility, model evaluation, and maintainability are welcome.
 
 Potential areas for contribution include:
 
-- Improving training stability and model evaluation.
-- Adding explainability and probability-calibration methods.
-- Evaluating generalization across datasets.
-- Investigating dataset shift and potential data leakage.
-- Expanding automated test coverage.
-- Improving API, dashboard, and documentation functionality.
+- Improving CNN-Transformer and ensemble evaluation.
+- Extending uncertainty estimation and explainability methods.
+- Investigating cross-dataset generalization and dataset shift.
+- Improving statistical analysis and reproducibility.
+- Expanding automated testing and documentation.
 
-Please open an issue to discuss substantial changes before submitting a pull request.
+Please open a GitHub issue to discuss substantial changes before submitting a pull request.
 
 ## Support and Discussion
 
 - **Bug reports:** Open a GitHub issue.
-- **Feature requests:** Open an issue describing the proposed functionality.
-- **Discussion:** Use GitHub Discussions if enabled for the repository.
+- **Feature requests:** Open an issue describing the proposed improvement.
+- **Research discussion:** Use GitHub Discussions if enabled for the repository.
 
 ## Intended Audience
 
 - Students exploring machine learning and biomedical engineering.
-- Researchers investigating deep learning for medical imaging.
-- Developers studying uncertainty-aware machine learning.
-- Contributors interested in reproducible medical AI research.
-  
+- Researchers studying deep learning for medical imaging.
+- Developers interested in explainable and uncertainty-aware AI.
+- Individuals exploring reproducible medical AI research and evaluation.
+
 ## License
 
-This project’s original code is distributed under the MIT License. See the [LICENSE](LICENSE) file for details. Third-party datasets, images, and dependencies may be subject to separate terms.
+This project's original code is distributed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+Third-party datasets, images, and dependencies may be subject to separate licensing and usage terms.
 
 ## Acknowledgments
 
-I would like to thank Dr. Paul Yi, Associate Member of the Department of Radiology and Section Chief of Intelligent Imaging Informatics at St. Jude Children's Research Hospital, for his feedback on the project's methodology and radiology AI approaches. His guidance helped inform the methodological direction of this project.
+I would like to thank Dr. Paul Yi, Associate Member of the Department of Radiology and Section Chief of Intelligent Imaging Informatics at St. Jude Children's Research Hospital, for his feedback on the project's methodology and medical imaging AI approaches. His guidance helped inform the direction of this research.
+
+I also dedicate this project to my grandmother, whose experience with pneumonia inspired my interest in developing AI approaches for medical imaging and disease detection.
 
 ## Disclaimer
 
-This project is intended for research and educational purposes only. It is not a validated medical device and must not be used for clinical diagnosis or treatment decisions.
+This project is intended for research and educational purposes only. It is not a clinically validated medical device and must not be used for medical diagnosis, treatment decisions, or patient care.
